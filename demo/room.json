@@ -1,0 +1,46 @@
+{
+  "format": "hausplaner/1",
+  "name": "Demo room",
+  "outer_wall": 36,
+  "inner_wall": 12,
+  "north": 200,
+  "facade": "#f4f3ee",
+  "note": "Invented example room.",
+  "location": { "lat": 51, "lon": 10 },
+  "roof": { "type": "none", "ridge": "x", "pitch": 35, "overhang": 40, "habitable": false, "knee_wall": 100, "color": "#4b4a4c" },
+  "levels": [
+    { "id": "ground", "name": "Apartment", "short": "Ap", "height": 262, "slab": 30 }
+  ],
+  "rooms": [
+    { "id": "living-room", "level": "ground", "name": "Living room", "x": 0, "z": 0, "width": 540, "length": 420, "flooring": "oak", "wall_color": "#f4f3ef", "walls": { "3": "#5b7066" } }
+  ],
+  "wall_items": [
+    { "id": "living-room-door", "room": "living-room", "wall": 2, "type": "door", "pos": 430, "bottom": 0, "width": 88, "height": 205, "hinge": "right", "opens": "inside" },
+    { "id": "living-room-patio-door", "room": "living-room", "wall": 0, "type": "patio_door", "pos": 310, "bottom": 0, "width": 170, "height": 220, "panes": 2, "hinge": "left", "opens": "inside" },
+    { "id": "living-room-window", "room": "living-room", "wall": 0, "type": "window", "pos": 110, "bottom": 90, "width": 150, "height": 130, "panes": 2, "hinge": "left", "opens": "inside" },
+    { "id": "living-room-outlet-tv", "room": "living-room", "wall": 3, "type": "outlet", "pos": 330, "bottom": 30, "count": 3 },
+    { "id": "living-room-network", "room": "living-room", "wall": 3, "type": "network", "pos": 314, "bottom": 30, "count": 1 },
+    { "id": "living-room-outlet-2", "room": "living-room", "wall": 1, "type": "outlet", "pos": 60, "bottom": 30, "count": 2 },
+    { "id": "living-room-light-switch", "room": "living-room", "wall": 2, "type": "light_switch", "pos": 415, "bottom": 105, "count": 1 }
+  ],
+  "stairs": [],
+  "neighbors": [],
+  "furniture": [
+    { "id": "living-room-sideboard", "room": "living-room", "type": "sideboard", "name": "Sideboard", "width": 190, "depth": 42, "height": 52, "x": 21, "z": 210, "rotation": 270, "color": "#a9743f" },
+    { "id": "living-room-tv", "room": "living-room", "type": "tv", "name": "TV on a stand", "width": 120, "depth": 25, "height": 75, "x": 21, "z": 210, "bottom": 52, "rotation": 270, "color": "#15161a" },
+    { "id": "living-room-corner-sofa", "room": "living-room", "type": "corner_sofa", "name": "Corner sofa", "width": 250, "depth": 160, "height": 85, "x": 310, "z": 210, "rotation": 90, "color": "#8a9791", "left": true },
+    { "id": "living-room-coffee-table", "room": "living-room", "type": "coffee_table", "name": "Coffee table", "width": 95, "depth": 55, "height": 45, "x": 190, "z": 210, "rotation": 90, "color": "#8a6248" },
+    { "id": "living-room-rug", "room": "living-room", "type": "rug", "name": "Rug", "width": 240, "depth": 200, "height": 1, "x": 205, "z": 210, "rotation": 90, "color": "#e0d6c6" },
+    { "id": "living-room-monstera", "room": "living-room", "type": "monstera", "name": "Monstera", "width": 75, "depth": 75, "height": 95, "x": 45, "z": 45, "rotation": 0, "color": "#55585d" },
+    { "id": "living-room-bookcase", "room": "living-room", "type": "bookcase", "name": "Bookcase", "width": 80, "depth": 28, "height": 202, "x": 365, "z": 406, "rotation": 180, "color": "#e9e6df", "fill": [0.9, 0.6, -0.7, 0.8, 0.5] },
+    { "id": "living-room-armchair", "room": "living-room", "type": "armchair", "name": "Armchair", "width": 75, "depth": 80, "height": 85, "x": 165, "z": 350, "rotation": 195, "color": "#b8683f" },
+    { "id": "living-room-tripod-lamp", "room": "living-room", "type": "tripod_lamp", "name": "Table lamp on three legs", "width": 22, "depth": 22, "height": 32, "x": 21, "z": 130, "bottom": 52, "rotation": 270, "color": "#f9f5ea" },
+    { "id": "living-room-dining-table", "room": "living-room", "type": "dining_table", "name": "Dining table", "width": 120, "depth": 75, "height": 75, "x": 485, "z": 220, "rotation": 90, "color": "#a9743f" },
+    { "id": "living-room-chair-1", "room": "living-room", "type": "chair", "name": "Chair", "width": 50, "depth": 55, "height": 85, "x": 485, "z": 130, "rotation": 0, "color": "#686a63" },
+    { "id": "living-room-chair-2", "room": "living-room", "type": "chair", "name": "Chair", "width": 50, "depth": 55, "height": 85, "x": 485, "z": 310, "rotation": 180, "color": "#686a63" },
+    { "id": "living-room-ring-lamp", "room": "living-room", "type": "ring_lamp", "name": "Pendant lamp, three rings", "width": 45, "depth": 45, "height": 40, "x": 485, "z": 220, "bottom": 205, "rotation": 0, "color": "#e3b483", "on": true },
+    { "id": "living-room-picture", "room": "living-room", "type": "picture", "name": "Picture", "width": 70, "depth": 3, "height": 90, "x": 270, "z": 418.5, "bottom": 115, "rotation": 180, "color": "#ffffff", "motif": "shapes", "frame_color": "#c9a176" },
+    { "id": "living-room-floor-lamp", "room": "living-room", "type": "floor_lamp", "name": "Floor lamp", "width": 35, "depth": 35, "height": 155, "x": 240, "z": 396, "rotation": 0, "color": "#e9dfc8" },
+    { "id": "living-room-ceiling-lamp", "room": "living-room", "type": "ceiling_lamp", "name": "Ceiling lamp with shade", "width": 45, "depth": 45, "height": 15, "x": 220, "z": 200, "bottom": 235, "rotation": 0, "color": "#b39b74", "on": true }
+  ]
+}

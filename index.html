@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Hausplaner</title>
+    <meta
+      name="description"
+      content="Free 3D house planner: draw the floor plan, furnish the rooms, walk through the house, follow the sunlight. Runs in the browser, and the house is a readable file that any AI can edit."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232348c9'/%3E%3Cpath d='M6 16 16 7l10 9v9H6z' fill='%23fff'/%3E%3Cpath d='M13 25v-6h6v6' fill='%23ff5a36'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      { "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+    </script>
+  </head>
+  <body>
+    <header>
+      <h1>Hausplaner</h1>
+      <button type="button" id="b-project" aria-haspopup="dialog">Project</button
+      ><button type="button" id="b-ai" aria-haspopup="dialog">Plan with AI</button
+      ><span id="status" role="status"></span>
+    </header>
+    <main>
+      <section id="view" aria-label="3D view of the house">
+        <div id="labels" aria-hidden="true"></div>
+        <div id="drawing" hidden></div>
+        <p id="loading">Building the house …</p>
+        <div class="bar top">
+          <div class="seg" id="viewmodes" role="group" aria-label="View">
+            <button type="button" data-mode="orbit" aria-pressed="true">Orbit</button
+            ><button type="button" data-mode="plan" aria-pressed="false">From above</button
+            ><button type="button" data-mode="walk" aria-pressed="false">Walk</button
+            ><button type="button" id="b-remodel" aria-pressed="false">Floor plan</button>
+          </div>
+          <div class="seg" id="levels" role="group" aria-label="Level"></div>
+          <div class="seg" id="lockbar" role="group" aria-label="Mode">
+            <button type="button" id="b-viewonly" aria-pressed="false">View only</button
+            ><button type="button" id="b-edit" aria-pressed="true">Edit</button>
+          </div>
+          <div class="seg" id="history" role="group" aria-label="History">
+            <button type="button" id="undo" disabled>Undo</button><button type="button" id="redo" disabled>Redo</button>
+          </div>
+        </div>
+        <div id="notice" role="alert" hidden>
+          <p></p>
+          <button type="button">Close</button>
+        </div>
+        <p id="legend" hidden></p>
+        <div class="bar bottom">
+          <div class="seg" id="display" role="group" aria-label="Display">
+            <button type="button" id="b-dims" aria-pressed="true">Sizes</button
+            ><button type="button" id="b-elec" aria-pressed="true">Outlets</button
+            ><button type="button" id="b-pipes" aria-pressed="false" hidden>Pipes</button
+            ><button type="button" id="b-open" aria-pressed="false">Open doors</button
+            ><button type="button" id="b-sun" aria-pressed="false" aria-controls="sun">Sun</button
+            ><button type="button" id="b-night" aria-pressed="false">Evening light</button
+            ><button type="button" id="b-fit">Center</button>
+          </div>
+          <div class="seg" id="walkpad" role="group" aria-label="Walk" hidden>
+            <button type="button" data-go="left" aria-label="Walk left">←</button
+            ><button type="button" data-go="fwd" aria-label="Walk forward">↑</button
+            ><button type="button" data-go="back" aria-label="Walk back">↓</button
+            ><button type="button" data-go="right" aria-label="Walk right">→</button>
+          </div>
+        </div>
+      </section>
+      <aside>
+        <form id="sun" aria-label="Course of the sun" hidden onsubmit="return false;">
+          <div class="s-time">
+            <input id="s-min" type="range" min="0" max="1435" step="5" aria-label="Time" /><output
+              id="s-clock"
+              for="s-min"
+            ></output>
+          </div>
+          <div class="s-day">
+            <button type="button" id="s-play" aria-pressed="false">Play</button
+            ><input id="s-day" type="date" aria-label="Date" required /><button type="button" data-day="today">
+              Today</button
+            ><button type="button" data-day="06-21">June 21</button
+            ><button type="button" data-day="12-21">Dec 21</button>
+          </div>
+          <p id="s-text" role="status"></p>
+        </form>
+        <div id="p-remodel" hidden></div>
+        <div id="p-house" hidden>
+          <p id="house-hint"></p>
+          <div id="rooms"></div>
+          <div id="house-hints"></div>
+        </div>
+        <div id="roompicker" hidden>
+          <button type="button" id="to-house">‹ House</button
+          ><label
+            ><span>Room</span
+            ><select id="room"></select
+          ></label>
+        </div>
+        <div class="tabs" id="tabs" role="tablist" hidden>
+          <button type="button" role="tab" id="t-furniture" aria-controls="p-furniture" aria-selected="true">
+            Furniture</button
+          ><button type="button" role="tab" id="t-room" aria-controls="p-room" aria-selected="false">Room</button>
+        </div>
+        <div id="p-furniture" role="tabpanel" aria-labelledby="t-furniture" hidden>
+          <p class="only-locked">
+            “View only” is on. Swiping turns the view and the furniture stays put. To make changes, tap “Edit” at the
+            top.
+          </p>
+          <form id="editor" hidden onsubmit="return false;">
+            <label>Name<input id="e-name" maxlength="80" autocomplete="off" /></label>
+            <div class="grid3">
+              <label>Width<input id="e-w" inputmode="decimal" /></label
+              ><label>Depth<input id="e-d" inputmode="decimal" /></label
+              ><label>Height<input id="e-h" inputmode="decimal" /></label>
+            </div>
+            <div class="grid3">
+              <label>Above floor<input id="e-y" inputmode="decimal" /></label
+              ><label>Rotation °<input id="e-r" inputmode="decimal" /></label
+              ><label>Color<input id="e-c" type="color" /></label>
+            </div>
+            <div class="acts">
+              <button type="button" id="rot-l">90° left</button><button type="button" id="rot-r">90° right</button
+              ><button type="button" id="rot-s">+15°</button>
+            </div>
+            <div class="acts more" id="scr" hidden>
+              <label
+                >Size<select id="e-inches">
+                  <option value="">Custom size</option>
+                  <option value="24">24 inches</option>
+                  <option value="27">27 inches</option>
+                  <option value="31.5">31.5 inches</option>
+                  <option value="34">34 inches, ultrawide</option>
+                </select></label
+              ><button type="button" id="b-up">Turn to portrait</button>
+            </div>
+            <div class="acts more" id="corner" hidden>
+              <button type="button" id="b-side">Chaise on the left</button
+              ><button type="button" id="b-bed">Pull bed out</button>
+            </div>
+            <div class="acts more" id="motif" hidden>
+              <label>Motif<select id="e-motif"></select></label>
+            </div>
+            <div id="compartments" hidden>
+              <div class="acts more">
+                <label>Doors<select id="e-front"></select></label
+                ><label>Custom color<input id="e-fc" type="color" /></label>
+              </div>
+              <div class="acts more">
+                <button type="button" id="f-open" aria-pressed="true">Open, close</button
+                ><button type="button" id="f-paint" aria-pressed="false">Color one by one</button>
+              </div>
+              <span id="f-hint"></span>
+              <div id="cellgrid"></div>
+            </div>
+            <div class="acts more">
+              <button type="button" id="sit">Sitting, 74 cm</button
+              ><button type="button" id="stand">Standing, 110 cm</button
+              ><button type="button" id="light" hidden>Switch on in the evening</button
+              ><button type="button" id="ontop">Put on the furniture below</button>
+            </div>
+            <div class="acts more">
+              <button type="button" id="copy">Duplicate</button><button type="button" id="out">Set aside</button
+              ><button type="button" id="del" class="warn">Delete</button><button type="button" id="done">Done</button>
+            </div>
+            <label>Move to another room<select id="e-room"></select></label>
+            <a id="e-url" target="_blank" rel="noopener noreferrer" hidden>Open product page</a>
+          </form>
+          <h2>In this room <small id="count"></small></h2>
+          <p id="empty">
+            No furniture here yet. Pick something below and drag it into place. All sizes are in centimeters.
+          </p>
+          <ul id="list"></ul>
+          <h2 id="h-park" hidden>Set aside</h2>
+          <ul id="park"></ul>
+          <button type="button" id="all" class="wide" hidden>Add all</button>
+          <h2 id="h-add">Add <small>width × depth × height</small></h2>
+          <div id="catalog"></div>
+        </div>
+        <div id="p-room" role="tabpanel" aria-labelledby="t-room" hidden>
+          <p class="only-locked">“View only” is on. To make changes, tap “Edit” at the top.</p>
+          <h2>Room size <small id="area"></small></h2>
+          <div class="grid3" id="r-sizes">
+            <label>Width<input id="r-w" inputmode="decimal" /></label
+            ><label>Length<input id="r-l" inputmode="decimal" /></label
+            ><label>Height<input id="r-h" inputmode="decimal" /></label>
+          </div>
+          <p id="r-text"></p>
+          <button type="button" id="r-remodel" class="wide">Change walls, doors and windows</button>
+          <h2>Surfaces</h2>
+          <label>Flooring<select id="r-floor"></select></label>
+          <div class="walls">
+            <label>Wall color for<select id="r-which"></select></label>
+            <div id="swatches"></div>
+            <input id="r-wall" type="color" aria-label="Custom wall color" />
+          </div>
+          <h2>Walls</h2>
+          <dl id="plan-info"></dl>
+        </div>
+      </aside>
+    </main>
+    <dialog id="d-project" aria-labelledby="d-p-title">
+      <form method="dialog">
+        <h2 id="d-p-title">Projects</h2>
+        <button aria-label="Close">✕</button>
+      </form>
+      <p id="d-wo"></p>
+      <ul id="d-list"></ul>
+      <h3>This project</h3>
+      <div class="acts more">
+        <button type="button" id="d-savefile">Save as a file</button><button type="button" id="d-name">Rename</button
+        ><button type="button" id="d-duplicate">Make a copy</button
+        ><button type="button" id="d-away" class="warn">Delete</button>
+      </div>
+      <h3>Start new</h3>
+      <div class="acts more">
+        <button type="button" id="d-room">Empty room</button><button type="button" id="d-house">Empty house</button
+        ><button type="button" data-demo="demo-house">Demo house</button
+        ><button type="button" data-demo="demo-room">Demo room</button
+        ><button type="button" id="d-openfile">Open a file</button>
+      </div>
+      <input type="file" id="d-file" accept=".json,application/json" hidden />
+    </dialog>
+    <dialog id="d-ai" aria-labelledby="d-a-title">
+      <form method="dialog">
+        <h2 id="d-a-title">Plan with AI</h2>
+        <button aria-label="Close">✕</button>
+      </form>
+      <p id="a-file"></p>
+      <h3>1. Copy the text and paste it into an AI chat</h3>
+      <p>
+        The text explains the file format, the furniture types and your project to any AI. Write your request after it.
+        The text only goes to your clipboard; Hausplaner itself sends nothing over the internet.
+      </p>
+      <textarea id="a-text" readonly rows="6" aria-label="Text for the AI"></textarea>
+      <button type="button" id="a-copytext" class="wide">Copy text</button>
+      <h3>2. Paste the reply of the AI here</h3>
+      <textarea
+        id="a-reply"
+        rows="6"
+        aria-label="Reply of the AI"
+        placeholder="The whole reply or just the project file"
+      ></textarea>
+      <button type="button" id="a-apply" class="wide">Check and apply</button>
+      <p id="a-notice" role="status"></p>
+    </dialog>
+    <script type="module" src="js/app.js"></script>
+    <script>
+      {
+        const fail = (t) => {
+          const l = document.getElementById('loading');
+          if (l) l.textContent = t;
+        };
+        if (location.protocol === 'file:')
+          fail('Hausplaner needs a small server. Run “npm start” in the project folder and open http://localhost:4173');
+        else {
+          addEventListener('error', () =>
+            fail('The 3D view could not start. Please reload the page or open it in an up-to-date browser.'),
+          );
+          setTimeout(() => fail('This is taking unusually long. Please reload the page.'), 25000);
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1317 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hausplaner project",
+  "description": "A house or a room with furniture. Sizes in cm, plan from above: x to the right, z down. Details in AGENTS.md",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "format": {
+      "const": "hausplaner/1"
+    },
+    "name": {
+      "type": "string",
+      "description": "Project name"
+    },
+    "note": {
+      "type": "string",
+      "description": "Free text, for example sources and assumptions"
+    },
+    "outer_wall": {
+      "type": "number",
+      "description": "Outer wall thickness",
+      "minimum": 5,
+      "maximum": 80,
+      "default": 36
+    },
+    "inner_wall": {
+      "type": "number",
+      "description": "Usual thickness of inner walls: the gap that new rooms get between each other",
+      "minimum": 5,
+      "maximum": 60,
+      "default": 12
+    },
+    "north": {
+      "type": "number",
+      "description": "Compass direction of the top of the plan, 0 = north, 90 = east",
+      "minimum": 0,
+      "maximum": 360,
+      "default": 0
+    },
+    "facade": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "description": "Color of the outer walls"
+    },
+    "location": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "number",
+          "description": "Latitude",
+          "minimum": -66,
+          "maximum": 66,
+          "default": 51
+        },
+        "length": {
+          "type": "number",
+          "description": "Longitude",
+          "minimum": -180,
+          "maximum": 180,
+          "default": 10
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "description": "Location for the sun, a rough value is enough"
+    },
+    "roof": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "flat",
+            "gable",
+            "shed",
+            "none"
+          ],
+          "description": "Roof shape",
+          "default": "flat"
+        },
+        "ridge": {
+          "enum": [
+            "x",
+            "z"
+          ],
+          "description": "Direction of the ridge on the plan",
+          "default": "x"
+        },
+        "pitch": {
+          "type": "number",
+          "description": "Degrees",
+          "minimum": 1,
+          "maximum": 70,
+          "default": 35
+        },
+        "overhang": {
+          "type": "number",
+          "description": "Roof overhang",
+          "minimum": 0,
+          "maximum": 200,
+          "default": 40
+        },
+        "habitable": {
+          "type": "boolean",
+          "default": false,
+          "description": "true: the top level sits under the slope"
+        },
+        "knee_wall": {
+          "type": "number",
+          "description": "Height of the wall under the slope, if habitable",
+          "minimum": 0,
+          "maximum": 400,
+          "default": 100
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Color of the roof"
+        },
+        "flip": {
+          "type": "boolean",
+          "description": "Shed roof slopes the other way"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "levels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$",
+            "description": "Id, unique within its list"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name"
+          },
+          "short": {
+            "type": "string",
+            "description": "Short name for the button, up to 4 characters"
+          },
+          "height": {
+            "type": "number",
+            "description": "Clear ceiling height",
+            "minimum": 150,
+            "maximum": 700,
+            "default": 250
+          },
+          "slab": {
+            "type": "number",
+            "description": "Thickness of the slab above",
+            "minimum": 5,
+            "maximum": 100,
+            "default": 30
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "description": "From bottom to top",
+      "minItems": 1,
+      "maxItems": 8
+    },
+    "rooms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$",
+            "description": "Id, unique within its list"
+          },
+          "level": {
+            "type": "string",
+            "description": "id of the level"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name"
+          },
+          "x": {
+            "type": "number",
+            "description": "Left inner edge in the house",
+            "minimum": -20000,
+            "maximum": 20000
+          },
+          "z": {
+            "type": "number",
+            "description": "Top inner edge in the house",
+            "minimum": -20000,
+            "maximum": 20000
+          },
+          "width": {
+            "type": "number",
+            "description": "Clear width along x",
+            "minimum": 30,
+            "maximum": 5000
+          },
+          "length": {
+            "type": "number",
+            "description": "Clear length along z",
+            "minimum": 30,
+            "maximum": 5000
+          },
+          "corners": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 40,
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "description": "Instead of x, z, width, length: corners [x, z] clockwise from the top left, horizontal and vertical walls only"
+          },
+          "flooring": {
+            "enum": [
+              "open",
+              "oak",
+              "oak-light",
+              "walnut",
+              "carpet",
+              "tile",
+              "tile-wood",
+              "tile-dark",
+              "tile-gray",
+              "pavers"
+            ],
+            "description": "Flooring",
+            "default": "open"
+          },
+          "wall_color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "description": "Color of all walls"
+          },
+          "walls": {
+            "type": "object",
+            "patternProperties": {
+              "^\\d{1,2}$": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "description": "Color of this wall"
+              }
+            },
+            "additionalProperties": false,
+            "description": "Color of single walls by wall number"
+          },
+          "tiles": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "tile-light",
+                  "tile-dark",
+                  "tile-gray",
+                  "tile-slim"
+                ],
+                "description": "Wall tiles"
+              },
+              "height": {
+                "type": "number",
+                "description": "Up to this height, leave out = full height",
+                "minimum": 5,
+                "maximum": 700
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          "outdoor": {
+            "type": "boolean",
+            "description": "Balcony or patio, without walls"
+          }
+        },
+        "required": [
+          "id",
+          "level"
+        ],
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "x",
+              "z",
+              "width",
+              "length"
+            ]
+          },
+          {
+            "required": [
+              "corners"
+            ]
+          }
+        ]
+      },
+      "description": "Rooms by their clear inner dimensions in house coordinates"
+    },
+    "wall_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$",
+            "description": "Id, unique within its list"
+          },
+          "room": {
+            "type": "string",
+            "description": "id of the room"
+          },
+          "wall": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 39
+              },
+              {
+                "enum": [
+                  "top",
+                  "right",
+                  "bottom",
+                  "left"
+                ]
+              }
+            ],
+            "description": "Wall number, for a rectangle 0 top, 1 right, 2 bottom, 3 left"
+          },
+          "type": {
+            "oneOf": [
+              {
+                "const": "door",
+                "description": "Door"
+              },
+              {
+                "const": "front_door",
+                "description": "Front door"
+              },
+              {
+                "const": "passage",
+                "description": "Open passage"
+              },
+              {
+                "const": "window",
+                "description": "Window"
+              },
+              {
+                "const": "tilt_window",
+                "description": "Tilt window"
+              },
+              {
+                "const": "fixed_window",
+                "description": "Fixed window"
+              },
+              {
+                "const": "patio_door",
+                "description": "Patio door"
+              },
+              {
+                "const": "sliding_door",
+                "description": "Sliding patio door"
+              },
+              {
+                "const": "outlet",
+                "description": "Outlet"
+              },
+              {
+                "const": "network",
+                "description": "Network socket"
+              },
+              {
+                "const": "light_switch",
+                "description": "Light switch"
+              },
+              {
+                "const": "pipe",
+                "description": "Pipe or cable in the wall"
+              }
+            ]
+          },
+          "pos": {
+            "type": "number",
+            "description": "Distance from the left corner, seen from inside the room: to the left edge for openings, otherwise to the center",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "width": {
+            "type": "number",
+            "description": "Width of the opening",
+            "minimum": 20,
+            "maximum": 1500
+          },
+          "height": {
+            "type": "number",
+            "description": "Height of the opening",
+            "minimum": 10,
+            "maximum": 600
+          },
+          "bottom": {
+            "type": "number",
+            "description": "Bottom edge above the floor",
+            "minimum": 0,
+            "maximum": 600
+          },
+          "panes": {
+            "enum": [
+              1,
+              2
+            ],
+            "description": "Number of window panes"
+          },
+          "hinge": {
+            "enum": [
+              "left",
+              "right"
+            ],
+            "description": "Side of the hinges, seen from the side it opens to"
+          },
+          "opens": {
+            "enum": [
+              "inside",
+              "outside"
+            ],
+            "description": "Opens into this room or to the other side"
+          },
+          "count": {
+            "type": "number",
+            "description": "Sockets side by side",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "medium": {
+            "enum": [
+              "power",
+              "network",
+              "water",
+              "heating",
+              "drain"
+            ],
+            "description": "Pipes only"
+          },
+          "top": {
+            "type": "number",
+            "description": "Pipes only: top edge",
+            "minimum": 0,
+            "maximum": 600
+          },
+          "name": {
+            "type": "string",
+            "description": "Your own label"
+          }
+        },
+        "required": [
+          "id",
+          "room",
+          "wall",
+          "type"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Doors, windows, outlets, switches and pipes"
+    },
+    "stairs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$",
+            "description": "Id, unique within its list"
+          },
+          "level": {
+            "type": "string",
+            "description": "Lower level, the stairs lead to the next one"
+          },
+          "type": {
+            "enum": [
+              "straight",
+              "u"
+            ],
+            "description": "straight or u = two flights with a landing",
+            "default": "straight"
+          },
+          "x": {
+            "type": "number",
+            "description": "Left edge in the house",
+            "minimum": -20000,
+            "maximum": 20000
+          },
+          "z": {
+            "type": "number",
+            "description": "Top edge in the house",
+            "minimum": -20000,
+            "maximum": 20000
+          },
+          "width": {
+            "type": "number",
+            "description": "Extent along x",
+            "minimum": 50,
+            "maximum": 1000
+          },
+          "length": {
+            "type": "number",
+            "description": "Extent along z",
+            "minimum": 50,
+            "maximum": 1000
+          },
+          "direction": {
+            "enum": [
+              "top",
+              "right",
+              "bottom",
+              "left"
+            ],
+            "description": "Walking direction at the first step on the plan",
+            "default": "top"
+          },
+          "turn": {
+            "enum": [
+              "left",
+              "right"
+            ],
+            "description": "u only: turning direction",
+            "default": "left"
+          },
+          "steps": {
+            "type": "number",
+            "description": "Number of risers, otherwise calculated from the height",
+            "minimum": 3,
+            "maximum": 40
+          }
+        },
+        "required": [
+          "id",
+          "level",
+          "x",
+          "z",
+          "width",
+          "length"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Stairs. The hole in the slab above is made automatically"
+    },
+    "neighbors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number",
+            "description": "Left edge",
+            "minimum": -20000,
+            "maximum": 20000
+          },
+          "z": {
+            "type": "number",
+            "description": "Top edge",
+            "minimum": -20000,
+            "maximum": 20000
+          },
+          "width": {
+            "type": "number",
+            "description": "Extent along x",
+            "minimum": 50,
+            "maximum": 10000
+          },
+          "length": {
+            "type": "number",
+            "description": "Extent along z",
+            "minimum": 50,
+            "maximum": 10000
+          },
+          "eaves": {
+            "type": "number",
+            "description": "Eaves height",
+            "minimum": 50,
+            "maximum": 10000
+          },
+          "ridge_height": {
+            "type": "number",
+            "description": "Ridge height",
+            "minimum": 50,
+            "maximum": 10000
+          },
+          "ridge": {
+            "enum": [
+              "x",
+              "z"
+            ],
+            "description": "Direction of the ridge"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "description": "Neighboring houses that cast shadows"
+    },
+    "furniture": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$",
+            "description": "Id, unique within its list"
+          },
+          "room": {
+            "type": "string",
+            "description": "id of the room"
+          },
+          "type": {
+            "oneOf": [
+              {
+                "const": "sofa",
+                "description": "Sofa, usually 200×90×80"
+              },
+              {
+                "const": "corner_sofa",
+                "description": "Corner sofa, usually 260×160×85"
+              },
+              {
+                "const": "sleeper_sofa",
+                "description": "Corner sofa bed, usually 230×150×85"
+              },
+              {
+                "const": "round_sofa",
+                "description": "Round sofa, usually 130×130×75"
+              },
+              {
+                "const": "half_round_pouf",
+                "description": "Half-round pouf, usually 100×50×42"
+              },
+              {
+                "const": "armchair",
+                "description": "Armchair, usually 75×80×85"
+              },
+              {
+                "const": "coffee_table",
+                "description": "Coffee table, usually 90×55×45"
+              },
+              {
+                "const": "side_table",
+                "description": "Side table, usually 50×50×45"
+              },
+              {
+                "const": "tv",
+                "description": "TV on a stand, usually 120×25×75"
+              },
+              {
+                "const": "wall_tv",
+                "description": "TV on the wall, usually 120×6×70"
+              },
+              {
+                "const": "piano",
+                "description": "Digital piano, usually 140×45×85"
+              },
+              {
+                "const": "piano_bench",
+                "description": "Piano bench, usually 60×35×50"
+              },
+              {
+                "const": "dining_table",
+                "description": "Dining table, usually 180×90×75"
+              },
+              {
+                "const": "chair",
+                "description": "Chair, usually 50×55×85"
+              },
+              {
+                "const": "kitchen_counter",
+                "description": "Kitchen counter, usually 240×60×92"
+              },
+              {
+                "const": "kitchen_island",
+                "description": "Kitchen island, usually 180×90×92"
+              },
+              {
+                "const": "tall_kitchen_cabinet",
+                "description": "Tall kitchen cabinet, usually 60×60×210"
+              },
+              {
+                "const": "wall_cabinet",
+                "description": "Wall cabinet, usually 120×35×60"
+              },
+              {
+                "const": "fridge",
+                "description": "Fridge with two doors, usually 90×70×180"
+              },
+              {
+                "const": "bed",
+                "description": "Wooden bed, usually 140×206×80"
+              },
+              {
+                "const": "upholstered_bed",
+                "description": "Upholstered bed, usually 190×215×110"
+              },
+              {
+                "const": "wardrobe",
+                "description": "Wardrobe with doors, usually 200×60×220"
+              },
+              {
+                "const": "clothes_rail",
+                "description": "Clothes rail, usually 150×40×200"
+              },
+              {
+                "const": "clothes_rack",
+                "description": "Clothes rack, usually 50×40×100"
+              },
+              {
+                "const": "coat_rack",
+                "description": "Coat rack, usually 80×25×90"
+              },
+              {
+                "const": "shoe_rack",
+                "description": "Shoe rack, usually 80×30×45"
+              },
+              {
+                "const": "desk",
+                "description": "Desk, usually 140×70×74"
+              },
+              {
+                "const": "standing_desk",
+                "description": "Standing desk, usually 150×75×75"
+              },
+              {
+                "const": "office_chair",
+                "description": "Office chair, usually 65×65×110"
+              },
+              {
+                "const": "monitor",
+                "description": "Monitor, usually 60×20×50"
+              },
+              {
+                "const": "monitor_arm",
+                "description": "Monitor on an arm, usually 61.3×24×48.5"
+              },
+              {
+                "const": "computer",
+                "description": "Computer, usually 22×46×46"
+              },
+              {
+                "const": "drawer_unit",
+                "description": "Drawer unit, usually 40×55×60"
+              },
+              {
+                "const": "pinboard",
+                "description": "Magnetic pinboard, usually 120×2×90"
+              },
+              {
+                "const": "cube_cabinet",
+                "description": "Cube cabinet, usually 120×40×190"
+              },
+              {
+                "const": "sideboard",
+                "description": "Sideboard, usually 120×40×80"
+              },
+              {
+                "const": "tall_cabinet",
+                "description": "Tall cabinet, usually 100×60×200"
+              },
+              {
+                "const": "dresser",
+                "description": "Dresser with drawers, usually 80×45×120"
+              },
+              {
+                "const": "country_dresser",
+                "description": "Dresser on legs, usually 90×45×80"
+              },
+              {
+                "const": "shelf",
+                "description": "Open shelf, usually 80×30×200"
+              },
+              {
+                "const": "bookcase",
+                "description": "Bookcase, usually 80×28×202"
+              },
+              {
+                "const": "wall_shelf",
+                "description": "Wall shelf, usually 80×25×3"
+              },
+              {
+                "const": "toilet",
+                "description": "Toilet, usually 36×55×43"
+              },
+              {
+                "const": "washbasin",
+                "description": "Washbasin, usually 80×48×85"
+              },
+              {
+                "const": "bathtub",
+                "description": "Bathtub, usually 170×75×58"
+              },
+              {
+                "const": "shower_cabin",
+                "description": "Shower with glass wall, usually 90×90×205"
+              },
+              {
+                "const": "towel_radiator",
+                "description": "Towel radiator, usually 50×8×120"
+              },
+              {
+                "const": "washing_machine",
+                "description": "Washing machine, usually 60×60×85"
+              },
+              {
+                "const": "water_tank",
+                "description": "Hot water tank, usually 65×65×170"
+              },
+              {
+                "const": "ac_unit",
+                "description": "Indoor AC unit, usually 85×22×30"
+              },
+              {
+                "const": "robot_vacuum",
+                "description": "Robot vacuum with dock, usually 40×45×45"
+              },
+              {
+                "const": "ceiling_lamp",
+                "description": "Ceiling lamp with shade, usually 45×45×15"
+              },
+              {
+                "const": "disc_lamp",
+                "description": "Round ceiling lamp, usually 45×45×10"
+              },
+              {
+                "const": "ring_lamp",
+                "description": "Pendant lamp, three rings, usually 55×55×45"
+              },
+              {
+                "const": "beam_lamp",
+                "description": "Pendant lamp with wooden beam, usually 120×15×90"
+              },
+              {
+                "const": "pendant_lamp",
+                "description": "Light bulb on a cord, usually 10×10×50"
+              },
+              {
+                "const": "spot_rail",
+                "description": "Ceiling lamp with three spots, usually 50×12×15"
+              },
+              {
+                "const": "wall_bulb",
+                "description": "Light bulb on a cord, on the wall, usually 10×12×60"
+              },
+              {
+                "const": "wall_uplight",
+                "description": "Wall lamp, half shell, usually 25×12×18"
+              },
+              {
+                "const": "floor_lamp",
+                "description": "Floor lamp, usually 35×35×155"
+              },
+              {
+                "const": "paper_lamp",
+                "description": "Floor lamp with paper shade, usually 45×45×150"
+              },
+              {
+                "const": "tripod_lamp",
+                "description": "Table lamp on three legs, usually 22×22×32"
+              },
+              {
+                "const": "table_lamp",
+                "description": "Table lamp with fabric shade, usually 18×18×40"
+              },
+              {
+                "const": "desk_lamp",
+                "description": "Desk lamp, usually 20×25×45"
+              },
+              {
+                "const": "globe_lamp",
+                "description": "Globe lamp, usually 25×25×25"
+              },
+              {
+                "const": "ball_lamp",
+                "description": "Ball lamp on a base, usually 16×16×28"
+              },
+              {
+                "const": "led_strip",
+                "description": "LED strip, usually 100×2×1.2"
+              },
+              {
+                "const": "string_lights",
+                "description": "String lights, usually 160×3×80"
+              },
+              {
+                "const": "plant_spot",
+                "description": "Plant spotlight, usually 12×12×14"
+              },
+              {
+                "const": "succulent_plant",
+                "description": "Succulent, usually 12×12×14"
+              },
+              {
+                "const": "pothos_plant",
+                "description": "Pothos, usually 25×25×25"
+              },
+              {
+                "const": "hanging_plant",
+                "description": "Pothos, hanging, usually 30×30×25"
+              },
+              {
+                "const": "fern_plant",
+                "description": "Fern, usually 40×40×35"
+              },
+              {
+                "const": "snake_plant",
+                "description": "Snake plant, usually 25×25×65"
+              },
+              {
+                "const": "monstera",
+                "description": "Monstera, usually 75×75×95"
+              },
+              {
+                "const": "fiddle_leaf_fig",
+                "description": "Fiddle-leaf fig, usually 60×60×160"
+              },
+              {
+                "const": "rug",
+                "description": "Rug, usually 200×140×1"
+              },
+              {
+                "const": "picture",
+                "description": "Picture, usually 60×3×75"
+              },
+              {
+                "const": "mirror",
+                "description": "Wall mirror, usually 70×3×70"
+              },
+              {
+                "const": "curtain",
+                "description": "Curtain with side drapes, usually 260×14×245"
+              },
+              {
+                "const": "book_row",
+                "description": "Books, usually 36×18×25"
+              },
+              {
+                "const": "basket",
+                "description": "Basket, usually 38×38×45"
+              },
+              {
+                "const": "box",
+                "description": "Custom furniture (box), usually 100×50×100"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "Your own name"
+          },
+          "width": {
+            "type": "number",
+            "description": "Before rotating, seen from the front",
+            "minimum": 1,
+            "maximum": 800
+          },
+          "depth": {
+            "type": "number",
+            "description": "Before rotating",
+            "minimum": 1,
+            "maximum": 800
+          },
+          "height": {
+            "type": "number",
+            "description": "Height",
+            "minimum": 0.5,
+            "maximum": 600
+          },
+          "x": {
+            "type": "number",
+            "description": "Center, from the top left corner of the room",
+            "minimum": -200,
+            "maximum": 6000
+          },
+          "z": {
+            "type": "number",
+            "description": "Center, from the top left corner of the room",
+            "minimum": -200,
+            "maximum": 6000
+          },
+          "bottom": {
+            "type": "number",
+            "description": "Bottom edge above the floor",
+            "minimum": 0,
+            "maximum": 600,
+            "default": 0
+          },
+          "rotation": {
+            "type": "number",
+            "description": "Degrees clockwise: 0 back at the top, 90 right, 180 bottom, 270 left",
+            "minimum": -720,
+            "maximum": 720,
+            "default": 0
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "description": "Main color"
+          },
+          "parked": {
+            "type": "boolean",
+            "description": "Belongs to the room but is not placed in it"
+          },
+          "url": {
+            "type": "string",
+            "description": "Link to the product, must start with https://"
+          },
+          "note": {
+            "type": "string",
+            "description": "Your own note, not drawn"
+          },
+          "parts": {
+            "type": "array",
+            "description": "Custom model made of basic solids instead of the default model, see “Custom furniture from parts”",
+            "items": {
+              "type": "object",
+              "properties": {
+                "shape": {
+                  "enum": [
+                    "box",
+                    "cylinder",
+                    "soft_box"
+                  ],
+                  "description": "Basic solid",
+                  "default": "box"
+                },
+                "at": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "description": "Center of the underside, from the center of the furniture: [right, up, front] in cm"
+                },
+                "size": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "description": "[width, depth, height] in cm"
+                },
+                "color": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "Color"
+                },
+                "material": {
+                  "enum": [
+                    "matte",
+                    "wood",
+                    "metal",
+                    "fabric",
+                    "glass"
+                  ],
+                  "description": "Surface",
+                  "default": "matte"
+                },
+                "rotation": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "description": "Rotation around x, y, z in degrees"
+                },
+                "top": {
+                  "type": "number",
+                  "description": "Cylinder only: diameter at the top",
+                  "minimum": 0,
+                  "maximum": 2000
+                },
+                "rounding": {
+                  "type": "number",
+                  "description": "soft_box only: edge radius",
+                  "minimum": 0,
+                  "maximum": 2000,
+                  "default": 5
+                }
+              },
+              "required": [
+                "location",
+                "size"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "parts_size": {
+            "type": "array",
+            "description": "[width, depth, height] the parts were built for; the model is stretched to width, depth, height"
+          },
+          "on": {
+            "type": "boolean",
+            "description": "Glows in the evening light (for ceiling_lamp, disc_lamp, ring_lamp, beam_lamp, pendant_lamp, wall_bulb)"
+          },
+          "left": {
+            "type": "boolean",
+            "description": "Chaise or glass wall on the left instead of the right, seen from the front (for corner_sofa, sleeper_sofa, shower_cabin)"
+          },
+          "bed": {
+            "type": "boolean",
+            "description": "Bed pulled out (for sleeper_sofa)"
+          },
+          "cushions": {
+            "type": "array",
+            "description": "Colors of the cushions (for sleeper_sofa)"
+          },
+          "wood": {
+            "type": "boolean",
+            "description": "With wood grain (for cube_cabinet, dresser, wardrobe, bookcase, mirror)"
+          },
+          "open": {
+            "type": "array",
+            "description": "Numbers of the compartments without a door, 0 = bottom left, then row by row to the right and up. One compartment is about 60 × 64 cm (for cube_cabinet)"
+          },
+          "front": {
+            "type": "string",
+            "description": "Color of the doors (for cube_cabinet)"
+          },
+          "door": {
+            "type": "string",
+            "description": "Surface of the doors: framed, wood, framed_wood or slatted (for cube_cabinet)"
+          },
+          "fields": {
+            "type": "object",
+            "description": "Different color for single doors, for example {\"3\": \"#5b7066\"} (for cube_cabinet)"
+          },
+          "columns": {
+            "type": "number",
+            "description": "Number of compartments side by side (for cube_cabinet)"
+          },
+          "row_heights": {
+            "type": "array",
+            "description": "Height ratio of the rows, from the bottom for cube_cabinet, otherwise from the top (for cube_cabinet, dresser, bookcase)"
+          },
+          "undivided": {
+            "type": "boolean",
+            "description": "Open compartments without vertical dividers (for cube_cabinet)"
+          },
+          "worktop": {
+            "type": "string",
+            "description": "Color of the top or worktop (for cube_cabinet, kitchen_counter, kitchen_island, washbasin)"
+          },
+          "legs": {
+            "type": "number",
+            "description": "Leg height in cm, set bottom to the same value (for cube_cabinet)"
+          },
+          "drawers": {
+            "type": "array",
+            "description": "Drawers per row from the top, for example [2, 1, 1, 1] (for dresser)"
+          },
+          "middle": {
+            "type": "number",
+            "description": "This many drawers in the middle, one door each on the left and right (for dresser)"
+          },
+          "doors": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "array"
+              }
+            ],
+            "description": "Dresser: number of doors instead of drawers. Wardrobe: door widths from the left, for example [50, 50, 100] (for dresser, wardrobe)"
+          },
+          "handle": {
+            "type": "string",
+            "description": "Dresser: knob, recess or gap. Wardrobe: rail or handle_bar (for dresser, wardrobe)"
+          },
+          "knob_color": {
+            "type": "string",
+            "description": "Color of the knobs (for dresser)"
+          },
+          "foot_height": {
+            "type": "number",
+            "description": "Foot height in cm (for dresser, bookcase)"
+          },
+          "foot_color": {
+            "type": "string",
+            "description": "Color of the wooden feet (for dresser)"
+          },
+          "handle_sides": {
+            "type": "string",
+            "description": "Handle side per door as a string of l and r (for wardrobe)"
+          },
+          "frame": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "Wardrobe: true for framed doors. Mirror: frame width in cm, 0 = frameless (for wardrobe, mirror)"
+          },
+          "crossbar": {
+            "type": "boolean",
+            "description": "Framed doors with a crossbar (for wardrobe)"
+          },
+          "top": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Wardrobe: height of the upper doors in cm. Basket: color of the upper half (for wardrobe, basket)"
+          },
+          "fill": {
+            "type": "array",
+            "description": "Share of books per shelf from the top, 0 to 1, negative = aligned right (for bookcase)"
+          },
+          "shape": {
+            "type": "string",
+            "description": "round, arch or square (for mirror)"
+          },
+          "jackets": {
+            "type": "array",
+            "description": "Colors of the jackets from the left (for coat_rack)"
+          },
+          "drape_width": {
+            "type": "number",
+            "description": "Width of the side drapes in cm (for curtain)"
+          },
+          "motif": {
+            "type": "string",
+            "description": "hills, shapes, leaves, sun or stripes (for picture)"
+          },
+          "frame_color": {
+            "type": "string",
+            "description": "Color of the picture frame or table frame (for picture, standing_desk, desk)"
+          },
+          "inches": {
+            "type": "number",
+            "description": "24, 27, 31.5 or 34; set width and height to match (for monitor_arm)"
+          },
+          "portrait": {
+            "type": "boolean",
+            "description": "Screen in portrait (for monitor_arm)"
+          },
+          "upward": {
+            "type": "boolean",
+            "description": "Shines up instead of down (for led_strip)"
+          },
+          "cable_edge": {
+            "type": "number",
+            "description": "Distance in cm to the edge where the cables hang down, if the back does not face the wall (for computer)"
+          },
+          "style": {
+            "type": "string",
+            "description": "Ceiling lamp: rings for three wooden rings. Otherwise: plinth or smooth (for ceiling_lamp, country_dresser)"
+          },
+          "sink": {
+            "type": "number",
+            "description": "Position of the sink in cm from the center, seen from the front, positive to the right (for kitchen_counter)"
+          },
+          "cooktop": {
+            "type": "number",
+            "description": "Position of the cooktop in cm from the center (for kitchen_counter, kitchen_island)"
+          },
+          "oven": {
+            "type": "boolean",
+            "description": "false leaves out the oven (for tall_kitchen_cabinet)"
+          },
+          "basin": {
+            "type": "string",
+            "description": "round or square (for washbasin)"
+          },
+          "glass": {
+            "type": "boolean",
+            "description": "false leaves out the glass panels (for shower_cabin)"
+          }
+        },
+        "required": [
+          "id",
+          "room",
+          "type",
+          "x",
+          "z"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Furniture, lamps, plants, kitchen and bathroom"
+    }
+  },
+  "required": [
+    "format",
+    "levels",
+    "rooms"
+  ],
+  "additionalProperties": false
+}

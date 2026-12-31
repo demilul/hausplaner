@@ -1,0 +1,6 @@
+# Your own floor plans stay on your own computer
+/projects/*
+!/projects/README.md
+/output/
+node_modules/
+.DS_Store

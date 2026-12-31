@@ -1,0 +1,6 @@
+vendor/
+projects/
+output/
+demo/
+schema/
+*.md

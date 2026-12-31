@@ -1,0 +1,37 @@
+{
+  "name": "hausplaner",
+  "version": "1.0.0",
+  "description": "3D house and room planner in the browser. A whole house is one readable JSON file that any AI can edit.",
+  "keywords": [
+    "floor-plan",
+    "house-planner",
+    "room-planner",
+    "interior-design",
+    "3d",
+    "threejs",
+    "ai",
+    "local-first"
+  ],
+  "homepage": "https://demilul.github.io/hausplaner/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/demilul/hausplaner.git"
+  },
+  "bugs": "https://github.com/demilul/hausplaner/issues",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node tools/server.mjs",
+    "new": "node tools/new.mjs",
+    "check": "node tools/check.mjs",
+    "report": "node tools/report.mjs",
+    "floorplan": "node tools/floorplan.mjs",
+    "catalog": "node tools/catalog.mjs",
+    "schema": "node tools/schema.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}
